@@ -7,13 +7,15 @@ pub mod events;
 pub mod models;
 pub mod routes;
 pub mod scanner;
+pub mod sprites;
 
 use axum::{
-    extract::DefaultBodyLimit,
+    extract::{DefaultBodyLimit, State},
     http::{header, HeaderValue, Method},
     routing::{delete, get, patch, post},
-    Router,
+    Json, Router,
 };
+use serde_json::Value;
 use sqlx::SqlitePool;
 use std::sync::Arc;
 use tower_http::{
@@ -28,6 +30,7 @@ use crate::{
     config::AppConfig,
     connectors::{box_connector::BoxConnector, ConnectorRegistry},
     events::EventBus,
+    sprites::TwoSpriteOrchestrator,
 };
 
 #[derive(Clone)]
@@ -36,19 +39,27 @@ pub struct AppState {
     pub config: AppConfig,
     pub events: EventBus,
     pub connectors: ConnectorRegistry,
+    pub orchestrator: TwoSpriteOrchestrator,
 }
 
 impl AppState {
     pub fn build(pool: SqlitePool, config: AppConfig) -> Self {
         let mut connectors = ConnectorRegistry::new();
         connectors.register(Arc::new(BoxConnector::from_config(&config)));
+        let events = EventBus::new(128);
+        let orchestrator = TwoSpriteOrchestrator::from_config(&config, events.clone());
         Self {
             pool,
             config,
-            events: EventBus::new(128),
+            events,
             connectors,
+            orchestrator,
         }
     }
+}
+
+async fn sprites_status(State(state): State<AppState>) -> Json<Value> {
+    Json(state.orchestrator.status_summary().await)
 }
 
 pub fn build_router(state: AppState) -> Router {
@@ -77,6 +88,7 @@ pub fn build_router(state: AppState) -> Router {
 
     let mut router = Router::new()
         .route("/healthz", get(routes::health::healthz))
+        .route("/api/v1/sprites/status", get(sprites_status))
         .route("/api/v1/events", get(events::sse_events))
         .route("/api/v1/auth/login", post(auth::login))
         .route("/api/v1/auth/logout", post(auth::logout))
