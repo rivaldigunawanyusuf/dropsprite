@@ -11,6 +11,9 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },
   "dependencies": {
+    "@fontsource/bricolage-grotesque": "^6.0.0",
+    "@fontsource/jetbrains-mono": "^6.0.0",
+    "@fontsource/plus-jakarta-sans": "^6.0.0",
     "@lucide/svelte": "^1.45.0",
     "gsap": "^3.12.5",
     "three": "^0.188.0"

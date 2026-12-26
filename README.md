@@ -103,4 +103,6 @@ See [SECURITY.md](SECURITY.md) for the full threat-boundary breakdown and vulner
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). Third-party dependency licenses and font notices are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+DropSprite is an independent open-source project provided "as is" without warranty to assist human Finance and Operations review; it is not affiliated with, sponsored by, or endorsed by Fly.io, Box, Inc., OpenRouter, or Webflow/GSAP. All third-party product names and trademarks belong to their respective owners.
