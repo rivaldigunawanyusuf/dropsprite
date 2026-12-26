@@ -1,0 +1,32 @@
+name: Sprites Runtime CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sprites/**'
+      - '.github/workflows/sprites-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'sprites/**'
+      - '.github/workflows/sprites-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  python-runtime-tests:
+    name: AST Gate & Offline Runner Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run unittest suite
+        run: python3 -m unittest discover -s sprites/tests -v
