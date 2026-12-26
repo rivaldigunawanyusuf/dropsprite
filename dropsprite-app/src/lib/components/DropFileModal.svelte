@@ -27,10 +27,10 @@
 		else if (!open && dlg.open) dlg.close();
 	});
 
-	async function runDrop(preset: DropPreset, fileName?: string) {
+	async function runDrop(preset: DropPreset, fileName?: string, realFile?: File) {
 		if (busyPreset) return;
 		busyPreset = preset;
-		const rec = await workspace.simulateIncomingFile(preset, fileName, targetFolderId);
+		const rec = await workspace.simulateIncomingFile(preset, fileName, targetFolderId, realFile);
 		busyPreset = null;
 		open = false;
 		onResult?.(rec);
@@ -40,7 +40,7 @@
 		const input = e.target as HTMLInputElement;
 		const file = input.files?.[0];
 		if (file) {
-			void runDrop('custom', file.name);
+			void runDrop('custom', file.name, file);
 		}
 		input.value = '';
 	}
@@ -50,7 +50,7 @@
 		dragOver = false;
 		const file = e.dataTransfer?.files?.[0];
 		if (file) {
-			void runDrop('custom', file.name);
+			void runDrop('custom', file.name, file);
 		}
 	}
 
@@ -140,7 +140,11 @@
 				<input type="file" accept=".pdf,.csv,.xlsx" onchange={onFilePick} class="sr-only" />
 				<AppIcon name="upload" size={44} />
 				<span class="mt-3 text-sm font-medium text-ink">Click to choose a file or drag it here</span>
-				<span class="mt-1 text-xs text-ink-muted">PDF, CSV, or Excel (processed safely in memory for this demo)</span>
+				<span class="mt-1 text-xs text-ink-muted">
+					{workspace.backendMode === 'live'
+						? 'PDF, CSV, or Excel (checked by live Rust scanner + Sprites 2.0)'
+						: 'PDF, CSV, or Excel (processed safely in memory for this demo)'}
+				</span>
 			</label>
 
 			<div class="mt-5">

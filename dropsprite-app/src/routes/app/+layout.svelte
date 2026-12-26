@@ -74,6 +74,13 @@
 	]);
 
 	$effect(() => {
+		const disconnect = workspace.initBackend();
+		return () => {
+			disconnect?.();
+		};
+	});
+
+	$effect(() => {
 		const dlg = drawerEl;
 		if (!dlg) return;
 		if (mobileOpen && !dlg.open) dlg.showModal();
@@ -100,8 +107,13 @@
 				<BrandMark size={28} />
 				<span class="text-sm font-semibold tracking-tight">DropSprite</span>
 			</a>
-			<span class="rounded-chip bg-spruce-soft px-2 py-0.5 text-[11px] font-medium text-spruce-ink">
-				Demo
+			<span
+				title={workspace.connectionLabel}
+				class="rounded-chip px-2 py-0.5 text-[11px] font-medium {workspace.backendMode === 'live'
+					? 'bg-spruce-soft text-spruce-ink'
+					: 'bg-elevated text-ink-secondary'}"
+			>
+				{workspace.backendMode === 'live' ? 'Live API' : 'Sandbox'}
 			</span>
 		</div>
 
@@ -268,7 +280,9 @@
 						{workspace.activePersona.workspaceName}
 					</p>
 					<p class="hidden truncate text-xs text-ink-muted sm:block">
-						Sample JSON data. Refresh page anytime to reset
+						{workspace.backendMode === 'live'
+							? `${workspace.connectionLabel} connected. Changes persist in SQLite WAL.`
+							: 'Sample JSON data. Refresh page anytime to reset'}
 					</p>
 				</div>
 			</div>
