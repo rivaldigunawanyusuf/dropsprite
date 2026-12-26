@@ -168,7 +168,7 @@ pub fn build_router(state: AppState) -> Router {
 
     if let Some(ref static_dir) = state.config.static_dir {
         let index_path = format!("{static_dir}/index.html");
-        let serve = ServeDir::new(static_dir).not_found_service(ServeFile::new(index_path));
+        let serve = ServeDir::new(static_dir).fallback(ServeFile::new(index_path));
         router = router.fallback_service(serve);
     }
 
