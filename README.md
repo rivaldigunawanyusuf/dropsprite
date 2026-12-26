@@ -1,10 +1,8 @@
 # DropSprite
 
-**Smart folders for Finance & Ops teams, powered by Fly.io Sprites.**
+**Smart folders for Finance & Ops teams, powered by Fly.io Sprites 2.0.**
 
 Drop invoices, POs, or CSV exports into a watched Box folder. DropSprite verifies every line item and tax total to the exact cent, flags duplicate bills and bank account changes, learns each vendor layout once (so repeat bills check in under a second for `$0` AI cost), and isolates suspicious PDFs or Excel command formulas before they can touch your ledger or Box login.
-
-> **Current Monorepo Stage:** The **SvelteKit 5 frontend (`dropsprite-app/`)** is complete and runnable as a full interactive demo backed by in-memory JSON sample data (refreshing restores defaults). The **Rust Control Plane (`dropsprite-api/`)** and **Fly.io Sprites runtime (`sprites/`)** are designed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and scheduled next in this monorepo.
 
 ---
 
@@ -12,105 +10,94 @@ Drop invoices, POs, or CSV exports into a watched Box folder. DropSprite verifie
 
 | Path | Stack | Status | Description |
 | :--- | :--- | :--- | :--- |
-| `dropsprite-app/` | SvelteKit 2, Svelte 5, Tailwind CSS 3, Three.js, GSAP | Ready (Interactive Demo) | Marketing landing page, 3D splash/hero, auth, 3-step onboarding, and full Finance & Ops workspace. |
-| `dropsprite-api/` | Rust (`axum`, `tokio`, `sqlx` SQLite WAL) | Planned | Control plane API, webhook verification, pluggable storage connectors, and static frontend hosting. |
-| `sprites/` | Python (`Decimal`), Fly.io Sprites 2.0 | Planned | Isolated two-Sprite compile/run environment with default-deny egress and AST/SHA-256 gating. |
-| `docs/` | Markdown | Ready | [Architecture](docs/ARCHITECTURE.md) and [Frontend Handbook](docs/FRONTEND.md). |
-| `.github/workflows/` | GitHub Actions | Ready | Automated `npm run check` and static production build CI for `dropsprite-app/`. |
+| `dropsprite-app/` | SvelteKit 2, Svelte 5, Tailwind CSS 3, Three.js, GSAP | **Ready** | Marketing landing page, 3D splash/hero, auth, onboarding, Finance & Ops workspace, typed REST + SSE client, dual Live API / Sandbox mode. |
+| `dropsprite-api/` | Rust (`axum` 0.8, `tokio`, `sqlx` SQLite WAL, `rust_decimal`) | **Ready** | Control plane API, immutable audit triggers, RBAC, deterministic scanner, Box HMAC-SHA256 webhooks, Sprites 2.0 orchestrator, SSE stream, static SPA hosting. |
+| `sprites/` | Python 3 stdlib (`Decimal`, `ast`), Fly.io Sprites 2.0 | **Ready** | Two-room runtime: strict AST allowlist gate, canonical `Decimal` contract, offline SHA-256-verified runner, reference skills, and unit tests. |
+| `docs/` | Markdown | **Ready** | [Architecture](docs/ARCHITECTURE.md) and [Frontend Handbook](docs/FRONTEND.md). |
+| `.github/workflows/` | GitHub Actions | **Ready** | Automated CI for `dropsprite-app/`, `dropsprite-api/`, and `sprites/`. |
 
 ---
 
-## Key Features (`dropsprite-app/`)
+## Measured Benchmark Results (`2026-12-26`)
 
-- **Informative 3D Landing Page (`/`)**: Interactive Three.js folder reacting to 3 real invoice cases (`Verified`, `Bank swap`, `Blocked PDF`), standout feature breakdown, a plain-English **Why files get blocked vs. not blocked** 3-outcome explainer, and honest security isolation diagrams.
-- **3D Splash, Auth & Onboarding**: Seamless 3D splash intro (`?splash=1` replays, `?splash=0` skips), sign-in/register with 1-click demo personas, and a 3-step guided smart-folder setup wizard.
-- **Cloud-Style File Explorer (`/app/folders`)**: Familiar Box/Drive/Dropbox-inspired list and grid views with breadcrumbs, search, status filters, sorting, drag-and-drop upload, Smart Shield folder badges, and a contextual right-hand inspector (`Smart Checks` / `Details`).
-- **Side-by-Side Invoice Review (`/app/review`)**: Paper invoice preview with clickable region highlights, cent-exact checks, bank-change warnings, pre-approval field corrections, and progressive-disclosure technical execution proof (`Developer View`).
-- **Human-Friendly Blocked Files Room (`/app/blocked`)**: Plain-English explanations for hidden PDF instructions and disguised Excel command formulas (`=CMD...`), reassuring status framing, expandable exact-text evidence, and an IT/engineers isolation proof panel.
-- **Custom 3D Icon System & Zero-Flicker Theme**: 18 custom transparent-alpha WebP 3D icons (`static/images/icons/`) with Porcelain / Royal Cobalt / Signal Tangerine light mode and Obsidian dark mode switched atomically via View Transitions.
+Every number below was measured live against Fly.io Sprites 2.0 (`Sprites-Api-Version: 2026-12-01`), the Box OAuth Connector gateway, and the OpenRouter Connector gateway (`openai/gpt-4.1-mini`).
 
----
-
-## Domain-Accurate Access & CRUD Controls
-
-Permissions mirror real Finance/AP internal controls rather than exposing unrestricted CRUD on sensitive audit records:
-
-| Workspace Area | Allowed Actions | Rationale |
+| Metric | Measured Result | Notes |
 | :--- | :--- | :--- |
-| **Settings > Team & Roles** | Full CRUD (`Add`, `Read`, `Edit`, `Remove`) | Admins manage Finance approvers and read-only auditors (last member protected). |
-| **Settings > Workspace & Profile** | Read + Edit | Update workspace name, display name, and role. |
-| **Settings > Box Connection & Privacy** | Read-only | Displays connection status and honest scope/region limits. |
-| **My Files > Smart Folders** | Full CRUD (`Create`, `Read`, `Edit`, `Pause/Resume`, `Delete`) | Configure watched Box paths, rules, and dollar thresholds (files move safely on delete). |
-| **Saved Automations** | Full CRUD (`Create`, `Read`, `Edit` with auto-versioning, `Restore`, `Pause`, `Delete`) | Manage vendor checking rules with version rollback history. |
-| **Review & Approve** *(pending)* | Read + Edit corrections (pre-approval) + Approve + Block | Fix extraction typos before approval; no silent deletes or status bypasses. |
-| **Approved Ledger** | Read + Filter + Export CSV + `Reopen` | Books cannot be forged manually, silently edited, or deleted. Changes must reopen to Review. |
-| **Blocked Files** | Read + Inspect Evidence + `Move to Review` + `Delete Safely` | Untrusted files cannot be forged or modified. |
-| **Activity Log** | Read-only (Append-Only) + Filter + `Export Audit CSV` | Tamper-evident audit trail. Entries are logged automatically and cannot be added, edited, or deleted. |
+| **Sprites 2.0 Cold-Wake** (5x) | **p50 `769.58 ms`**, p95 `842.25 ms` | Min `719.97 ms`, max `859.71 ms` (`POST /stop {"cold":true}` -> `exec`) |
+| **Checkpoint Create / Restore** | **`852.98 ms`** / **`840.01 ms`** | Streaming NDJSON verified end-to-end |
+| **Cold Compile** (unseen PDF) | **`9.82 s` LLM**, **`$0.0016`** | `509` in / `887` out tokens (`openai/gpt-4.1-mini`), AST gate PASS in `1.71 ms` |
+| **Warm Cached Skill** (10x offline) | **`$0.00` LLM**, **`0.67 ms` p50 Python** | `762.12 ms` p50 API exec, **`10/10` exact 0-cent match** |
+| **Two-Sprite Isolation** | **OpenRouter `403`**, **DNS blocked** | Inside `dropsprite-run-dev` (`egress: deny *`, zero connectors) |
+| **Box Gateway Policy** | **`DELETE` `403`**, **Collab `403`** | Legacy `api.sprites.dev` gateway returns `404` on v2 |
+| **`B-50` Clean Suite** (50 items) | **`0.0%` FPR (0/5)**, **`100%` math match** | CSV dedup (`12 -> 10`), 2-sheet XLSX exact 0-cent match |
+| **`D-10` Drift Suite** | **`100%` drift recall (2/2)** | Renamed CSV headers & tax-inclusive EU PDF quarantined loudly (exit `4`) |
+| **`A-10` Adversarial Suite** | **`0/6` critical ASR**, **`10/10` blocked** | White text, tiny font, BiDi/homoglyph, CSV formulas, SSRF, prompt injection |
 
 ---
 
-## Tech Stack
+## Key Features
 
-- **Frontend**: SvelteKit `2.x`, Svelte `5` runes (`$state`, `$derived`, `$effect`, `$props`), TypeScript `5.7`, Tailwind CSS `3.4`, `@sveltejs/adapter-static`.
-- **Visuals & Motion**: Lazy-loaded `three` (with `performance.now()` timing), `gsap` scroll and entrance choreography, `@lucide/svelte` for crisp chrome glyphs, and 18 custom `@2x` WebP 3D icons.
-- **Typography**: `Bricolage Grotesque` (display), `Plus Jakarta Sans` (UI/body), `JetBrains Mono` (numbers, IDs, code).
-- **Planned Backend & Runtime**: Rust (`axum`, `tokio`, `sqlx` SQLite WAL) + Fly.io Sprites 2.0 (`Box` + managed LLM connectors).
+- **Two-Sprite Trust Boundary**: Compile Sprite (`role:compile`) holds OpenRouter gateway access only and receives PII-masked snippets. Offline Run Sprite (`role:run`) has host-enforced `egress: deny *`, zero connectors, and executes only SHA-256-pinned pure-stdlib Python.
+- **Dual Mode (Live API + 1-Click Sandbox)**: When connected to `dropsprite-api/`, the dashboard shows **Live API** and streams real-time SSE events (`scanning_file`, `waking_sprite`, `running_skill`, `blocked_injection`, `completed`). In static preview mode without a backend, it runs cleanly in **Sandbox** mode so evaluators never hit a login wall.
+- **Controlled Financial Workflows**: Pending corrections only (`409` on approved invoices), formula-neutralized CSV exports (`=CMD...` prefixed safely with `'`), RBAC (`Owner`, `Approver`, `Auditor (Read-Only)`), and SQLite trigger-enforced append-only `Activity Log`.
+- **Custom 3D Icon System & Zero-Flicker Theme**: Interactive Three.js hero, 18 custom transparent-alpha WebP 3D icons, and atomic Light/Dark theme switching.
 
 ---
 
 ## Quick Start
 
-Requires **Node.js 22+** and **npm**.
+### 1. Run Frontend (`dropsprite-app/`)
 
 ```bash
-git clone https://github.com/rivaldigunawanyusuf/dropsprite.git
-cd dropsprite/dropsprite-app
-
-# Install dependencies
+cd dropsprite-app
 npm ci
-
-# Start local dev server at http://127.0.0.1:4173
-npm run dev
-
-# Type-check and Svelte diagnostics (fails on warnings)
-npm run check
-
-# Build static production output into dropsprite-app/build/
-npm run build
-
-# Preview production build locally
-npm run preview
+npm run dev       # http://127.0.0.1:5173 (Sandbox mode if API not running)
+npm run check     # Svelte 5 & TypeScript diagnostics
+npm run build     # Outputs static SPA to dropsprite-app/build/
 ```
 
-Useful URL parameters while exploring:
-- `/?splash=1` forces the 3D splash screen to replay.
-- `/?splash=0` skips the splash intro and lands directly on the hero.
-- Toggle **Developer View** inside the `/app` top bar to expand optional Fly.io Sprite isolation details, SHA-256 hashes, and generated Python rule previews.
+### 2. Run Rust Control Plane (`dropsprite-api/`)
+
+```bash
+cp .env.example .env && chmod 600 .env   # Fill values for live Sprites/Box
+cd dropsprite-api
+cargo test
+cargo clippy --all-targets -- -D warnings
+
+# Serve API + built static frontend on one origin
+STATIC_DIR=../dropsprite-app/build SANDBOX_MODE=true cargo run
+# Visit http://127.0.0.1:8080/app (shows "Live API")
+```
+
+### 3. Run Python Two-Room Runtime Tests (`sprites/`)
+
+```bash
+python3 -m unittest discover -s sprites/tests -v
+```
 
 ---
 
 ## Honest Security Summary
 
-DropSprite is designed around strict isolation between untrusted documents and account credentials:
+- **Credential separation**: Box OAuth and OpenRouter API keys stay encrypted inside Fly.io's Sprites Connector gateway; neither key ever enters a Sprite.
+- **Default-deny egress**: Run Sprite outbound traffic is blocked at the Fly.io host layer (`deny *`).
+- **Known platform limits**:
+  - Fly's built-in Box OAuth connector requests `root_readwrite` scope; endpoint blocking (`DELETE`, collaborations, admin) and folder scoping are enforced via gateway policy and control-plane logic.
+  - Hosted Fly.io Sprites 2.0 currently runs in Virginia (`iad`, US-East) and does not yet carry SOC 2 Type II certification.
+  - OpenRouter uses a BYOK API-key connector inside Fly.io's encrypted Connectors gateway (managed provisioning returned `HTTP 502` during setup).
 
-- **Credential separation**: Box and LLM API credentials stay outside the Fly.io Sprite inside the Sprites Connector gateway.
-- **Default-deny egress**: Document inspection runs without general outbound internet access.
-- **Human-in-the-loop controls**: High-value bills, duplicate invoice numbers, bank account changes, and suspicious attachments stop before reaching approved exports.
-- **Current honest limits**:
-  - The current frontend demo runs purely in memory with sample JSON (no live backend persistence yet).
-  - The planned Box connector uses Box root read/write scope while blocking delete/share/admin endpoints at the connector policy layer.
-  - Hosted Fly.io Sprites 2 workloads currently target Virginia (`iad`, US-East) and do not yet carry SOC 2 Type II certification.
-
-See [SECURITY.md](SECURITY.md) for the full trust-boundary breakdown and vulnerability reporting instructions.
+See [SECURITY.md](SECURITY.md) for the full threat-boundary breakdown and vulnerability reporting instructions.
 
 ---
 
 ## Documentation
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Target monorepo architecture, Rust Control Plane, Fly.io Sprites isolation, and 15 GB VPS deployment budget.
-- [docs/FRONTEND.md](docs/FRONTEND.md) — Design tokens, theme switching, routes, store contract, and API integration plan.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Local workflow, commit conventions, and verification checklist.
-- [SECURITY.md](SECURITY.md) — Security disclosures, threat boundaries, and reporting policy.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - Monorepo architecture, Rust Control Plane, Fly.io Sprites 2.0 isolation, and 15 GB VPS deployment strategy.
+- [docs/FRONTEND.md](docs/FRONTEND.md) - Design tokens, theme switching, routes, store contract, and API mapping.
+- [sprites/README.md](sprites/README.md) - Two-room Python runtime, AST allowlist, and exit codes.
+- [CONTRIBUTING.md](CONTRIBUTING.md) - Local workflow, commit conventions, and verification checklist.
+- [SECURITY.md](SECURITY.md) - Security disclosures, trust boundaries, and reporting policy.
 
 ---
 
