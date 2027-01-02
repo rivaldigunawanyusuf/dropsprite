@@ -4,7 +4,7 @@
 
 Drop invoices, POs, or CSV exports into a watched Box folder. DropSprite verifies every line item and tax total to the exact cent, flags duplicate bills and bank account changes, learns each vendor layout once (so repeat bills check in under a second for `$0` AI cost), and isolates suspicious PDFs or Excel command formulas before they can touch your ledger or Box login.
 
-**Live demo:** https://dropsprite-demo-caj2x.sprites.app (served from a Fly.io Sprite with sample data, no login). It opens in **Festive Mode**, a Hack-mas 2026 holiday skin; use the yellow button to switch to the normal look.
+**Live demo:** https://dropsprite-demo-caj2x.sprites.app (served from a Fly.io Sprite with sample data, no login). It opens in **Festive Mode**, a Hack-mas 2026 holiday skin; switch to Normal mode from the top menu, Settings, or the yellow button.
 
 ---
 
