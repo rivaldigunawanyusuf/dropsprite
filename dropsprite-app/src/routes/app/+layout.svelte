@@ -14,6 +14,7 @@
 	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
 	import DropFileModal from '$lib/components/DropFileModal.svelte';
 	import SidebarIcon, { type SidebarIconKey } from '$lib/components/SidebarIcon.svelte';
+	import ModeToggle from '$lib/components/ModeToggle.svelte';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import { workspace } from '$lib/stores/workspace.svelte';
 	import type { InvoiceRecord } from '$lib/types';
@@ -244,8 +245,9 @@
 				{/each}
 			</nav>
 			<div class="space-y-3 border-t border-line pt-3">
-				<div class="flex items-center justify-between px-1">
+				<div class="flex items-center justify-between gap-2 px-1">
 					<span class="text-xs font-medium text-ink-muted">Theme</span>
+					<ModeToggle compact />
 					<ThemeToggle compact />
 				</div>
 				<button
@@ -313,7 +315,8 @@
 					<span class="hidden sm:inline">Reset</span>
 				</button>
 
-				<div class="hidden sm:flex">
+				<div class="hidden items-center gap-2 sm:flex">
+					<ModeToggle compact />
 					<ThemeToggle compact />
 				</div>
 

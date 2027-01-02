@@ -1,26 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { festiveStore } from '$lib/stores/festive.svelte';
 
-	let on = $state(true);
 	const bulbs = Array.from({ length: 28 }, (_, i) => i);
 	const flakes = Array.from({ length: 16 }, (_, i) => i);
 
-	function apply(next: boolean) {
-		on = next;
-		document.documentElement.toggleAttribute('data-festive', next);
-		try {
-			localStorage.setItem('ds-festive', next ? 'on' : 'off');
-		} catch {
-			// Ignore storage errors in restricted contexts.
-		}
-	}
-
-	onMount(() => {
-		on = document.documentElement.hasAttribute('data-festive');
-	});
+	onMount(() => festiveStore.init());
 </script>
 
-{#if on}
+{#if festiveStore.on}
 	<div class="festive-lights" aria-hidden="true">
 		{#each bulbs as i (i)}<i style="--i:{i}"></i>{/each}
 	</div>
@@ -35,6 +23,6 @@
 	</div>
 {/if}
 
-<button type="button" class="festive-toggle" aria-pressed={on} onclick={() => apply(!on)}>
-	{on ? '👔 Switch to Normal mode' : '🎄 Switch to Festive mode'}
+<button type="button" class="festive-toggle" onclick={() => festiveStore.set(!festiveStore.on)}>
+	{festiveStore.on ? '👔 Switch to Normal mode' : '🎄 Switch to Festive mode'}
 </button>

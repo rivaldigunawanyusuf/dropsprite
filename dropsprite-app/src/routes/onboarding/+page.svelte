@@ -10,6 +10,7 @@
 	} from '@lucide/svelte';
 	import AppIcon from '$lib/components/AppIcon.svelte';
 	import BrandMark from '$lib/components/BrandMark.svelte';
+	import ModeToggle from '$lib/components/ModeToggle.svelte';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import { ensureGsap } from '$lib/motion/gsap';
 	import { workspace } from '$lib/stores/workspace.svelte';
@@ -85,6 +86,7 @@
 				<span class="text-sm font-semibold">DropSprite Setup</span>
 			</a>
 			<div class="flex items-center gap-3">
+				<ModeToggle compact />
 				<ThemeToggle compact />
 				<a href="/app" class="text-xs font-medium text-ink-muted hover:text-ink">Skip to dashboard</a>
 			</div>

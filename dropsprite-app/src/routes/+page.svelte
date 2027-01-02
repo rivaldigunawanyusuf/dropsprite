@@ -20,6 +20,7 @@
 	import AppIcon from '$lib/components/AppIcon.svelte';
 	import BrandMark from '$lib/components/BrandMark.svelte';
 	import SplashOverlay from '$lib/components/SplashOverlay.svelte';
+	import ModeToggle from '$lib/components/ModeToggle.svelte';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import ThreeFolderHero from '$lib/components/ThreeFolderHero.svelte';
 	import { formatUsd } from '$lib/format';
@@ -171,7 +172,8 @@
 				<a href="#pricing" class="transition-colors hover:text-ink">Pricing</a>
 			</nav>
 
-			<div class="hidden items-center gap-2.5 md:flex">
+			<div class="hidden items-center gap-1.5 md:flex lg:gap-2.5">
+				<ModeToggle compact />
 				<ThemeToggle compact />
 				<a
 					href="/login"
@@ -189,6 +191,7 @@
 			</div>
 
 			<div class="flex items-center gap-2 md:hidden">
+				<ModeToggle compact />
 				<ThemeToggle compact />
 				<button
 					type="button"

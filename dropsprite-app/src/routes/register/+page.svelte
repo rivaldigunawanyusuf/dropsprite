@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { ArrowLeft, ArrowRight, CheckCircle2 } from '@lucide/svelte';
 	import BrandMark from '$lib/components/BrandMark.svelte';
+	import ModeToggle from '$lib/components/ModeToggle.svelte';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import { workspace } from '$lib/stores/workspace.svelte';
 
@@ -79,6 +80,7 @@
 					<ArrowLeft class="h-4 w-4" aria-hidden="true" />
 					Back to home
 				</a>
+				<ModeToggle compact />
 				<ThemeToggle compact />
 			</div>
 

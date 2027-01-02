@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Monitor, Moon, Sun } from '@lucide/svelte';
 	import { themeStore } from '$lib/stores/theme.svelte';
+	import { festiveStore } from '$lib/stores/festive.svelte';
 	import type { ThemePreference } from '$lib/types';
 
 	let { compact = false }: { compact?: boolean } = $props();
@@ -10,6 +11,12 @@
 		{ value: 'dark', label: 'Dark', icon: Moon },
 		{ value: 'system', label: 'System', icon: Monitor }
 	];
+
+	// Festive mode has its own colors, so picking a color theme also switches to Normal mode.
+	function choose(value: ThemePreference) {
+		if (festiveStore.on) festiveStore.set(false);
+		themeStore.set(value);
+	}
 </script>
 
 <div
@@ -19,10 +26,10 @@
 >
 	{#each options as opt (opt.value)}
 		{const Icon = $derived(opt.icon)}
-		{const active = $derived(themeStore.preference === opt.value)}
+		{const active = $derived(!festiveStore.on && themeStore.preference === opt.value)}
 		<button
 			type="button"
-			onclick={() => themeStore.set(opt.value)}
+			onclick={() => choose(opt.value)}
 			aria-label={`${opt.label} theme`}
 			aria-pressed={active}
 			title={`${opt.label} theme`}
