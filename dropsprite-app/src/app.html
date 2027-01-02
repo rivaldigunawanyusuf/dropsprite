@@ -21,6 +21,9 @@
 							: pref;
 					document.documentElement.setAttribute('data-theme', resolved);
 					document.documentElement.setAttribute('data-theme-pref', pref);
+					if (localStorage.getItem('ds-festive') !== 'off') {
+						document.documentElement.setAttribute('data-festive', '');
+					}
 				} catch (e) {
 					document.documentElement.setAttribute('data-theme', 'light');
 				}

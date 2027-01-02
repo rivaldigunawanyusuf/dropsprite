@@ -9,8 +9,10 @@
 	import '@fontsource/jetbrains-mono/400.css';
 	import '@fontsource/jetbrains-mono/500.css';
 	import '../app.css';
+	import '../festive.css';
 	import { onMount, type Snippet } from 'svelte';
 	import ToastStack from '$lib/components/ToastStack.svelte';
+	import FestiveOverlay from '$lib/components/FestiveOverlay.svelte';
 	import { themeStore } from '$lib/stores/theme.svelte';
 
 	let { children }: { children: Snippet } = $props();
@@ -22,3 +24,4 @@
 
 {@render children()}
 <ToastStack />
+<FestiveOverlay />

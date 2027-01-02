@@ -1,0 +1,185 @@
+/* Festive Mode: opt-out holiday skin. Overrides tokens only while data-festive is set. */
+:root[data-festive][data-theme] {
+	color-scheme: light;
+	--ds-bg-canvas: #b3001b;
+	--ds-bg-surface: #fff3c4;
+	--ds-bg-elevated: #c9f2c7;
+	--ds-bg-inset: #ffd1dc;
+	--ds-border-subtle: #0b6b2e;
+	--ds-border-control: #b3001b;
+	--ds-ink-primary: #3b0008;
+	--ds-ink-secondary: #5a1020;
+	--ds-ink-muted: #6b2a12;
+	--ds-brand: #0b6b2e;
+	--ds-brand-hover: #b3001b;
+	--ds-brand-ink: #07521f;
+	--ds-brand-soft: #c9f2c7;
+	--ds-brand-border: #0b6b2e;
+	--ds-on-brand: #fff3c4;
+	--festive-knit:
+		repeating-linear-gradient(45deg, rgb(255 255 255 / 0.16) 0 3px, transparent 3px 8px),
+		repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.16) 0 3px, transparent 3px 8px),
+		repeating-linear-gradient(
+			180deg,
+			#b3001b 0 72px,
+			#fff3c4 72px 80px,
+			#0b6b2e 80px 128px,
+			#fff3c4 128px 136px
+		);
+}
+
+:root[data-festive] body {
+	background: var(--festive-knit);
+	padding-bottom: 44px;
+}
+
+:root[data-festive] body :is(h1, h2, h3, button, a, nav) {
+	font-family: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', 'Comic Neue', cursive !important;
+}
+
+:root[data-festive] body :is(h1, h2) {
+	width: fit-content;
+	max-width: 100%;
+	margin-inline: auto;
+	padding: 0.15em 0.4em;
+	color: #b3001b;
+	background: #fff3c4;
+	border: 6px dashed #0b6b2e;
+	border-radius: 18px;
+	text-shadow: 2px 2px 0 #ffd54a;
+	transform: rotate(-1.2deg);
+}
+
+:root[data-festive] body h1 + p {
+	padding: 0.5em 0.8em;
+	background: #fff3c4;
+	border: 4px dotted #b3001b;
+	border-radius: 14px;
+}
+
+:root[data-festive] body aside,
+:root[data-festive] body header {
+	border-color: #ffd54a !important;
+	border-style: dashed !important;
+	border-width: 0 4px 4px 0 !important;
+}
+
+.festive-lights,
+.festive-snow,
+.festive-marquee {
+	position: fixed;
+	inset-inline: 0;
+	z-index: 90;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.festive-lights {
+	top: 0;
+	display: flex;
+	justify-content: space-between;
+	height: 20px;
+	border-top: 3px solid #07521f;
+}
+
+.festive-lights i {
+	width: 11px;
+	height: 16px;
+	border-radius: 45% 45% 50% 50%;
+	background: hsl(calc(var(--i) * 77deg) 95% 55%);
+	box-shadow: 0 0 10px 3px hsl(calc(var(--i) * 77deg) 95% 60%);
+	animation: festive-blink 1.6s calc(var(--i) * -0.23s) infinite alternate ease-in-out;
+}
+
+.festive-snow {
+	inset-block: 0;
+	z-index: 80;
+}
+
+.festive-snow i {
+	position: absolute;
+	top: -40px;
+	left: calc(var(--i) * 6.4%);
+	font-size: calc(15px + (var(--i) * 7px) / 5);
+	font-style: normal;
+	opacity: 0.75;
+	animation: festive-fall calc(9s + var(--i) * 0.7s) calc(var(--i) * -1.9s) linear infinite;
+}
+
+.festive-marquee {
+	bottom: 0;
+	height: 40px;
+	line-height: 34px;
+	color: #fff3c4;
+	background: #0b6b2e;
+	border-top: 4px dashed #ffd54a;
+	font: 700 17px/34px 'Comic Sans MS', 'Chalkboard SE', cursive;
+	white-space: nowrap;
+}
+
+.festive-marquee span {
+	display: inline-block;
+	padding-left: 24px;
+	animation: festive-scroll 24s linear infinite;
+}
+
+.festive-toggle {
+	position: fixed;
+	right: 16px;
+	bottom: 54px;
+	z-index: 95;
+	padding: 10px 16px;
+	color: #3b0008;
+	background: #ffd54a;
+	border: 3px dashed #b3001b;
+	border-radius: 999px;
+	font-weight: 700;
+}
+
+@keyframes festive-blink {
+	to {
+		opacity: 0.35;
+	}
+}
+
+@keyframes festive-fall {
+	to {
+		transform: translateY(112vh) rotate(360deg);
+	}
+}
+
+@keyframes festive-scroll {
+	to {
+		transform: translateX(-100%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.festive-lights i,
+	.festive-marquee span {
+		animation: none;
+	}
+
+	.festive-marquee span {
+		padding-left: 16px;
+	}
+
+	.festive-snow {
+		display: none;
+	}
+}
+
+/* Let the knit show through full-page wrappers, and dress the intro too. */
+:root[data-festive] body .bg-canvas,
+:root[data-festive] body [role='dialog'][aria-label^='DropSprite 3D'] {
+	background: var(--festive-knit) !important;
+}
+
+:root[data-festive] body [role='dialog'][aria-label^='DropSprite 3D'] p {
+	padding: 0.15em 0.5em;
+	color: #b3001b;
+	background: #fff3c4;
+	border: 5px dashed #0b6b2e;
+	border-radius: 16px;
+	font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+}
