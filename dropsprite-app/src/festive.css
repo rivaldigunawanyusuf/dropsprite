@@ -16,6 +16,15 @@
 	--ds-brand-soft: #c9f2c7;
 	--ds-brand-border: #0b6b2e;
 	--ds-on-brand: #fff3c4;
+	--ds-ok: #07521f;
+	--ds-ok-soft: #c9f2c7;
+	--ds-ok-border: #0b6b2e;
+	--ds-amber: #7a3c05;
+	--ds-amber-soft: #ffe28a;
+	--ds-amber-border: #b3001b;
+	--ds-danger: #a30019;
+	--ds-danger-soft: #ffd1dc;
+	--ds-danger-border: #b3001b;
 	--festive-knit:
 		repeating-linear-gradient(45deg, rgb(255 255 255 / 0.16) 0 3px, transparent 3px 8px),
 		repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.16) 0 3px, transparent 3px 8px),
@@ -169,8 +178,33 @@
 	}
 }
 
+/* Cards that reuse the canvas color stay plain so their text is readable. */
+:root[data-festive] body .bg-canvas {
+	background: #fff3c4;
+}
+
+/* Cream outline keeps text that sits directly on the knit readable. */
+:root[data-festive] body .min-h-screen {
+	text-shadow:
+		0 0 2px #fff3c4,
+		0 0 2px #fff3c4,
+		0 0 4px #fff3c4,
+		0 0 6px #fff3c4,
+		0 0 8px #fff3c4;
+}
+
+:root[data-festive] body .btn-primary,
+:root[data-festive] body .text-on-brand,
+:root[data-festive] body [class*='bg-[#0'] {
+	text-shadow: none;
+}
+
+:root[data-festive] body [role='tablist'].border-b {
+	background: #fff3c4;
+}
+
 /* Let the knit show through full-page wrappers, and dress the intro too. */
-:root[data-festive] body .bg-canvas,
+:root[data-festive] body .min-h-screen.bg-canvas,
 :root[data-festive] body [role='dialog'][aria-label^='DropSprite 3D'] {
 	background: var(--festive-knit) !important;
 }
