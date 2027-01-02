@@ -2,6 +2,7 @@
 	import { CheckCircle2, Pencil, Plus, RotateCcw, Trash2, X } from '@lucide/svelte';
 	import AppIcon, { type AppIconKey } from '$lib/components/AppIcon.svelte';
 	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
+	import ModeToggle from '$lib/components/ModeToggle.svelte';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import { workspace } from '$lib/stores/workspace.svelte';
 	import type { TeamMember } from '$lib/types';
@@ -146,8 +147,18 @@
 				<p class="mt-1 text-xs text-ink-muted">
 					Choose how DropSprite looks on this device, or restore the sample JSON dataset.
 				</p>
-				<div class="mt-5 flex items-center justify-between gap-4 border-b border-line pb-4">
-					<span class="text-sm font-medium text-ink">Color theme</span>
+				<div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+					<div>
+						<p class="text-sm font-medium text-ink">Display mode</p>
+						<p class="text-xs text-ink-muted">Festive is the default for Hack-mas.</p>
+					</div>
+					<ModeToggle />
+				</div>
+				<div class="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+					<div>
+						<p class="text-sm font-medium text-ink">Color theme</p>
+						<p class="text-xs text-ink-muted">Picking one switches to Normal mode.</p>
+					</div>
 					<ThemeToggle />
 				</div>
 				<div class="mt-4 flex items-center justify-between gap-4">
